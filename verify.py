@@ -19,7 +19,7 @@ def canonical(obj):
 def main():
     d = os.path.join(HERE, "entries")
     names = sorted(n for n in os.listdir(d) if n.endswith(".json"))
-    prev, methodology = "0" * 64, None
+    prev, methodology, seen = "0" * 64, None, []
     for i, n in enumerate(names):
         raw = open(os.path.join(d, n), "rb").read()
         e = json.loads(raw)
@@ -30,6 +30,8 @@ def main():
             (e.get("prev_sha256") == prev, "prev_sha256 does not match the previous entry"),
             (i > 0 or e.get("kind") == "methodology", "entry 0 is not the methodology commitment"),
             (os.path.exists(os.path.join(d, n + ".ots")), "no OpenTimestamps proof"),
+            ("corrects_seq" not in e or any(w["seq"] == e["corrects_seq"] and w.get("week_ending") == e["week_ending"]
+                                            for w in seen), "corrects an entry that is not an earlier one for its week"),
         ]
         for ok, why in checks:
             if not ok:
@@ -42,6 +44,7 @@ def main():
                 return 1
             methodology = e
         prev = hashlib.sha256(raw).hexdigest()
+        seen.append(e)
     if methodology is None:
         print("FAIL: no methodology entry")
         return 1

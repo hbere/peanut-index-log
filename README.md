@@ -13,6 +13,12 @@ committed to by hash in entry 0 before the first forecast.
 | `log.jsonl` | every entry, one per line, for easy reading (derived from `entries/`) |
 | `verify.py` | checks the chain and the methodology hash (Python 3 standard library only) |
 
+Entries are never edited. An entry with `corrects_seq` corrects the earlier entry it names, and says why in
+`reason`; the earlier entry stays in place and no longer counts.
+
+`code_sha256` changed after entry 14: the grading of a report released on the forecast day itself was fixed (see
+the entry that corrects 14). The forecasting model is unchanged.
+
 ## Check it yourself
 
 ```bash
